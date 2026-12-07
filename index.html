@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estudio Tripleta (11h) y Bloque Individual (2h)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    label { font-size: 0.88rem; color: var(--muted); }
+    select, button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+    button {
+      background: var(--accent);
+      color: #062033;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    button.sec {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .rango-info {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1.35fr 1fr; }
+    }
+    .card-titulo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+    .pill {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .tripleta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .animal-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .animal-box img {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+      margin: 4px auto;
+    }
+    .num {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .nombre { font-weight: 700; margin-top: 4px; font-size: 0.95rem; }
+    .rol { font-size: 0.74rem; color: var(--warn); font-weight: 700; margin-bottom: 2px; }
+    .razon { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .indiv-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .indiv-box img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .aviso {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Estudio de Tripleta (11h) y Bloque Individual (2h)</h1>
+    <p class="sub">Enfocado en Lotto Activo y Granjita (excluye Ruleta Activa). Apoyo estadístico, no garantía de acierto.</p>
+
+    <div class="panel">
+      <div class="controls">
+        <label for="hora-inicio">Hora de arranque:</label>
+        <select id="hora-inicio"></select>
+        <button id="btn-calcular" type="button">Calcular estudio</button>
+        <button id="btn-hora-actual" class="sec" type="button">Usar hora actual</button>
+      </div>
+      <div id="rango-texto" class="rango-info"></div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="card-titulo">
+          <span>Tripleta para 11 horas corridas</span>
+          <span class="pill">3 ANIMALES</span>
+        </div>
+        <div id="tripleta-contenedor" class="tripleta-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="card-titulo">
+          <span>Animal individual (2 horas)</span>
+          <span class="pill">BLOQUE 2H</span>
+        </div>
+        <div id="individual-contenedor"></div>
+      </section>
+    </div>
+
+    <p class="aviso">
+      Nota: Cuando no hay un archivo externo de resultados conectado todavía, usa una muestra base para probar el cálculo. Al conectar tu fuente de datos real (Lotto Activo y Granjita), calculará sobre tu historial.
+    </p>
+  </div>
+
+  <!-- Si más adelante cargas un archivo de datos que defina `window.resultados`, se usará automáticamente -->
+  <script>
+    const TABLA_ANIMALES = {
+      "ballena": { numero: "00", slug: "ballena" },
+      "delfín": { numero: "0", slug: "delfin" },
+      "delfin": { numero: "0", slug: "delfin" },
+      "carnero": { numero: "01", slug: "carnero" },
+      "toro": { numero: "02", slug: "toro" },
+      "ciempiés": { numero: "03", slug: "ciempies" },
+      "ciempies": { numero: "03", slug: "ciempies" },
+      "alacrán": { numero: "04", slug: "alacran" },
+      "alacran": { numero: "04", slug: "alacran" },
+      "león": { numero: "05", slug: "leon" },
+      "leon": { numero: "05", slug: "leon" },
+      "rana": { numero: "06", slug: "rana" },
+      "perico": { numero: "07", slug: "perico" },
+      "ratón": { numero: "08", slug: "raton" },
+      "raton": { numero: "08", slug: "raton" },
+      "águila": { numero: "09", slug: "aguila" },
+      "aguila": { numero: "09", slug: "aguila" },
+      "tigre": { numero: "10", slug: "tigre" },
+      "gato": { numero: "11", slug: "gato" },
+      "caballo": { numero: "12", slug: "caballo" },
+      "mono": { numero: "13", slug: "mono" },
+      "paloma": { numero: "14", slug: "paloma" },
+      "zorro": { numero: "15", slug: "zorro" },
+      "oso": { numero: "16", slug: "oso" },
+      "pavo": { numero: "17", slug: "pavo" },
+      "burro": { numero: "18", slug: "burro" },
+      "chivo": { numero: "19", slug: "chivo" },
+      "cochino": { numero: "20", slug: "cochino" },
+      "gallo": { numero: "21", slug: "gallo" },
+      "camello": { numero: "22", slug: "camello" },
+      "cebra": { numero: "23", slug: "cebra" },
+      "iguana": { numero: "24", slug: "iguana" },
+      "gallina": { numero: "25", slug: "gallina" },
+      "vaca": { numero: "26", slug: "vaca" },
+      "perro": { numero: "27", slug: "perro" },
+      "zamuro": { numero: "28", slug: "zamuro" },
+      "elefante": { numero: "29", slug: "elefante" },
+      "caimán": { numero: "30", slug: "caiman" },
+      "caiman": { numero: "30", slug: "caiman" },
+      "lapa": { numero: "31", slug: "lapa" },
+      "ardilla": { numero: "32", slug: "ardilla" },
+      "pescado": { numero: "33", slug: "pescado" },
+      "venado": { numero: "34", slug: "venado" },
+      "jirafa": { numero: "35", slug: "jirafa" },
+      "culebra": { numero: "36", slug: "culebra" }
+    };
+
+    const HORAS_SORTEO = [8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19];
+    const UN_DIA_MS = 24 * 60 * 60 * 1000;
+
+    function formatHora24a12(h24) {
+      const periodo = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${h12}:00 ${periodo}`;
+    }
+
+    function esLoteriaPermitida(loteriaRaw) {
+      const limpia = String(loteriaRaw || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "");
+      if (limpia.includes("ruleta")) return false;
+      return limpia.includes("lottoactivo") || limpia.includes("lotoactivo") || limpia.includes("granjita");
+    }
+
+    function obtenerInfoAnimal(animalRaw) {
+      const texto = String(animalRaw || "").trim();
+      const matchParen = texto.match(/^(.*?)\s*\((\d+)\)$/);
+      const nombreLimpio = matchParen ? matchParen[1].trim() : texto;
+      const numParen = matchParen ? matchParen[2].trim() : null;
+      const clave = nombreLimpio.toLowerCase();
+      const meta = TABLA_ANIMALES[clave];
+
+      if (meta) {
+        return {
+          nombre: nombreLimpio,
+          numero: numParen || meta.numero,
+          imagen: `${meta.slug}.png`
+        };
+      }
+      const slugFallback = clave.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "-") || "delfin";
+      return {
+        nombre: nombreLimpio || "Delfín",
+        numero: numParen || "0",
+        imagen: `${slugFallback}.png`
+      };
+    }
+
+    function parseFechaUTC(fechaStr) {
+      if (!fechaStr) return NaN;
+      const p = String(fechaStr).trim().split("-");
+      if (p.length !== 3) return NaN;
+      return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    }
+
+    function extraerHora24(horaRaw) {
+      if (typeof horaRaw === "number" && horaRaw >= 0 && horaRaw <= 23) return horaRaw;
+      if (!horaRaw) return null;
+      const s = String(horaRaw).trim().toUpperCase();
+      const m12 = s.match(/^(\d{1,2})(?::\d{2})?\s*(AM|PM)$/);
+      if (m12) {
+        let h = Number(m12[1]);
+        if (m12[2] === "PM" && h !== 12) h += 12;
+        if (m12[2] === "AM" && h === 12) h = 0;
+        return h;
+      }
+      const m24 = s.match(/^(\d{1,2})(?::\d{2})?$/);
+      if (m24) {
+        const h = Number(m24[1]);
+        if (h >= 0 && h <= 23) return h;
+      }
+      return null;
+    }
+
+    // Muestra base de respaldo para pruebas iniciales cuando no hay datos externos cargados
+    function generarDatosBase() {
+      const hoyMs = Date.UTC(2026, 11, 7);
+      const muestra = [];
+      const baseAnimales = [
+        "Vaca", "Zamuro", "Perro", "Tigre", "León", "Águila", "Caballo",
+        "Gallo", "Cochino", "Venado", "Pescado", "Ardilla", "Delfín", "Ballena"
+      ];
+      for (let d = 0; d < 20; d++) {
+        const fechaMs = hoyMs - d * UN_DIA_MS;
+        const dt = new Date(fechaMs);
+        const fechaStr = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+        HORAS_SORTEO.forEach((h, idx) => {
+          const lot = idx % 2 === 0 ? "Lotto Activo" : "Granjita";
+          const animal = baseAnimales[(d * 3 + idx * 5) % baseAnimales.length];
+          muestra.push({ fecha: fechaStr, hora: h, loteria: lot, animal });
+        });
+      }
+      return muestra;
+    }
+
+    function obtenerRegistrosFiltrados() {
+      const fuente = (typeof window.resultados !== "undefined" && Array.isArray(window.resultados) && window.resultados.length > 0)
+        ? window.resultados
+        : generarDatosBase();
+
+      return fuente
+        .filter((r) => r && r.fecha && r.animal && esLoteriaPermitida(r.loteria))
+        .map((r) => {
+          const fMs = parseFechaUTC(r.fecha);
+          const h24 = extraerHora24(r.hora);
+          const info = obtenerInfoAnimal(r.animal);
+          return { fMs, h24, info };
+        })
+        .filter((r) => !Number.isNaN(r.fMs));
+    }
+
+    function horasEnVentana(horaInicio24, duracionHoras) {
+      const setHoras = new Set();
+      for (let i = 0; i < duracionHoras; i++) {
+        setHoras.add((horaInicio24 + i) % 24);
+      }
+      return setHoras;
+    }
+
+    function calcularEstudio(horaInicio24) {
+      const regs = obtenerRegistrosFiltrados();
+      let fechaRefMs = -Infinity;
+      for (const r of regs) {
+        if (r.fMs > fechaRefMs) fechaRefMs = r.fMs;
+      }
+      if (!Number.isFinite(fechaRefMs)) fechaRefMs = Date.UTC(2026, 11, 7);
+
+      const limite15dMs = fechaRefMs - 14 * UN_DIA_MS;
+      const limite3dMs = fechaRefMs - 2 * UN_DIA_MS;
+      const limiteFrioMs = fechaRefMs - 10 * UN_DIA_MS;
+
+      const horas11 = horasEnVentana(horaInicio24, 11);
+      const horas2 = horasEnVentana(horaInicio24, 2);
+
+      const statsMap = new Map();
+
+      for (const r of regs) {
+        if (r.fMs > fechaRefMs || r.fMs < limite15dMs) continue;
+        const key = `${r.info.numero}|${r.info.nombre.toLowerCase()}`;
+        if (!statsMap.has(key)) {
+          statsMap.set(key, {
+            nombre: r.info.nombre,
+            numero: r.info.numero,
+            imagen: r.info.imagen,
+            salidas15d: 0,
+            salidas3d: 0,
+            enVentana11: 0,
+            enVentana2: 0,
+            ultimaMs: -Infinity
+          });
+        }
+        const st = statsMap.get(key);
+        st.salidas15d += 1;
+        if (r.fMs >= limite3dMs) st.salidas3d += 1;
+        if (r.h24 !== null && horas11.has(r.h24)) st.enVentana11 += 1;
+        if (r.h24 !== null && horas2.has(r.h24)) st.enVentana2 += 1;
+        if (r.fMs > st.ultimaMs) st.ultimaMs = r.fMs;
+      }
+
+      const lista = Array.from(statsMap.values()).map((st) => {
+        const diasSinSalir = Number.isFinite(st.ultimaMs)
+          ? Math.max(0, Math.round((fechaRefMs - st.ultimaMs) / UN_DIA_MS))
+          : 99;
+        const scoreTripleta =
+          st.enVentana11 * 2.5 +
+          st.salidas15d * 1.2 +
+          (st.salidas3d >= 1 && st.salidas3d <= 2 ? 2 : 0) -
+          (st.salidas3d >= 3 ? 1.5 : 0);
+
+        const scoreBloque2h =
+          st.enVentana2 * 3.5 +
+          st.enVentana11 * 1.2 +
+          st.salidas15d * 1.0 +
+          (diasSinSalir >= 2 && diasSinSalir <= 6 ? 1.8 : 0);
+
+        return { ...st, diasSinSalir, scoreTripleta, scoreBloque2h };
+      });
+
+      const activos = lista.filter((x) => x.diasSinSalir <= 10);
+      const pool = activos.length >= 3 ? activos : lista;
+
+      // Tripleta con criterio variado (evita poner 3 iguales o quemados)
+      const usados = new Set();
+      const ordenFuerza = [...pool].sort((a, b) => b.scoreTripleta - a.scoreTripleta);
+      const animal1 = ordenFuerza[0] || obtenerInfoAnimal("Tigre");
+      usados.add(animal1.numero);
+
+      const ordenConstancia = [...pool]
+        .filter((x) => !usados.has(x.numero))
+        .sort((a, b) => b.salidas15d - a.salidas15d || b.scoreTripleta - a.scoreTripleta);
+      const animal2 = ordenConstancia[0] || obtenerInfoAnimal("Venado");
+      usados.add(animal2.numero);
+
+      const ordenReenganche = [...pool]
+        .filter((x) => !usados.has(x.numero))
+        .sort((a, b) => {
+          const aReeng = a.diasSinSalir >= 2 && a.diasSinSalir <= 7 ? 1 : 0;
+          const bReeng = b.diasSinSalir >= 2 && b.diasSinSalir <= 7 ? 1 : 0;
+          if (bReeng !== aReeng) return bReeng - aReeng;
+          return b.scoreTripleta - a.scoreTripleta;
+        });
+      const animal3 = ordenReenganche[0] || obtenerInfoAnimal("Pescado");
+
+      const tripleta = [
+        {
+          ...animal1,
+          rol: "RITMO Y FRANJA",
+          razon: `${animal1.enVentana11} en ventana 11h y ${animal1.salidas15d} en 15d.`
+        },
+        {
+          ...animal2,
+          rol: "CONSTANCIA 15D",
+          razon: `${animal2.salidas15d} salidas en 15d (última hace ${animal2.diasSinSalir}d).`
+        },
+        {
+          ...animal3,
+          rol: "REENGANCHE",
+          razon: `${animal3.diasSinSalir}d sin caer y ${animal3.salidas15d} salidas en 15d.`
+        }
+      ];
+
+      const orden2h = [...pool].sort((a, b) => b.scoreBloque2h - a.scoreBloque2h);
+      const indivBase = orden2h[0] || obtenerInfoAnimal("León");
+      const individual = {
+        ...indivBase,
+        razon: `Mejor ajuste para este bloque de 2h (${indivBase.enVentana2} en tramo 2h, ${indivBase.salidas15d} en 15d, ${indivBase.diasSinSalir}d sin salir).`
+      };
+
+      return { tripleta, individual };
+    }
+
+    function renderizar() {
+      const sel = document.getElementById("hora-inicio");
+      const horaInicio = Number(sel.value);
+      const horaFin11 = (horaInicio + 11) % 24;
+      const horaFin2 = (horaInicio + 2) % 24;
+
+      document.getElementById("rango-texto").textContent =
+        `Tripleta 11h: ${formatHora24a12(horaInicio)} → ${formatHora24a12(horaFin11)} | Bloque individual 2h: ${formatHora24a12(horaInicio)} → ${formatHora24a12(horaFin2)}`;
+
+      const { tripleta, individual } = calcularEstudio(horaInicio);
+
+      const contTrip = document.getElementById("tripleta-contenedor");
+      contTrip.innerHTML = "";
+      for (const item of tripleta) {
+        const div = document.createElement("div");
+        div.className = "animal-box";
+        div.innerHTML = `
+          <div class="rol">${item.rol}</div>
+          <span class="num">${item.numero}</span>
+          <img src="${item.imagen}" alt="${item.nombre}" onerror="this.style.display='none'">
+          <div class="nombre">${item.nombre}</div>
+          <div class="razon">${item.razon}</div>
+        `;
+        contTrip.appendChild(div);
+      }
+
+      const contInd = document.getElementById("individual-contenedor");
+      contInd.innerHTML = `
+        <div class="indiv-box">
+          <img src="${individual.imagen}" alt="${individual.nombre}" onerror="this.style.display='none'">
+          <div>
+            <span class="num">N° ${individual.numero}</span>
+            <div class="nombre" style="font-size:1.05rem;">${individual.nombre}</div>
+            <div class="razon">${individual.razon}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function init() {
+      const sel = document.getElementById("hora-inicio");
+      for (let h = 6; h <= 22; h++) {
+        const opt = document.createElement("option");
+        opt.value = String(h);
+        opt.textContent = formatHora24a12(h);
+        if (h === 8) opt.selected = true;
+        sel.appendChild(opt);
+      }
+
+      document.getElementById("btn-calcular").addEventListener("click", renderizar);
+      sel.addEventListener("change", renderizar);
+
+      document.getElementById("btn-hora-actual").addEventListener("click", () => {
+        const ahoraH = new Date().getHours();
+        const clamped = Math.min(22, Math.max(6, ahoraH));
+        sel.value = String(clamped);
+        renderizar();
+      });
+
+      renderizar();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
