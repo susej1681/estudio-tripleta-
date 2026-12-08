@@ -1,0 +1,95 @@
+name: Actualizar resultados del Brujo
+
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Extraer datos de El Brujo de los Animalitos
+        run: |
+          python - << 'EOF'
+          import json
+          import re
+          import urllib.request
+          from bs4 import BeautifulSoup
+          from datetime import datetime, timezone, timedelta
+
+          url = "https://elbrujodelosanimalitos.com/"
+          req = urllib.request.Request(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"}
+          )
+          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+          soup = BeautifulSoup(html, "html.parser")
+
+          texto_lineas = [line.strip() for line in soup.get_text("\n").splitlines() if line.strip()]
+          hoy_ve = datetime.now(timezone(timedelta(hours=-4))).strftime("%Y-%m-%d")
+
+          registros = []
+          loteria_actual = ""
+          hora_actual = ""
+
+          for linea in texto_lineas:
+              baja = linea.lower()
+              if "lotto activo" in baja or "loto activo" in baja:
+                  loteria_actual = "Lotto Activo"
+                  continue
+              if "granjita" in baja:
+                  loteria_actual = "Granjita"
+                  continue
+              if "ruleta" in baja:
+                  loteria_actual = ""
+                  continue
+
+              m_hora = re.search(r"\b(\d{1,2}:\d{2}\s*(?:AM|PM|am|pm)|\d{1,2}\s*(?:AM|PM|am|pm))\b", linea)
+              if m_hora:
+                  hora_actual = m_hora.group(1).upper().replace(" ", "")
+                  continue
+
+              m_animal = re.match(r"^(?:00|0?[0-9]|[12][0-9]|3[0-6])\s*[-–:.]?\s*([A-Za-zÁÉÍÓÚáéíóúÑñ]+)$", linea)
+              if m_animal and loteria_actual:
+                  registros.append({
+                      "fecha": hoy_ve,
+                      "hora": hora_actual or "08:00AM",
+                      "loteria": loteria_actual,
+                      "animal": m_animal.group(1)
+                  })
+
+          unicos = []
+          vistos = set()
+          for r in registros:
+              clave = (r["fecha"], r["hora"], r["loteria"], r["animal"].lower())
+              if clave not in vistos:
+                  vistos.add(clave)
+                  unicos.append(r)
+
+          with open("resultados.json", "w", encoding="utf-8") as f:
+              json.dump(unicos, f, ensure_ascii=False, indent=2)
+
+          print(f"Registros guardados: {len(unicos)}")
+          EOF
+
+      - name: Guardar resultados.json si hubo cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add resultados.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Actualizar resultados.json"
+            git push
+          fi
